@@ -10,6 +10,8 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.Objects;
 
+import io.papermc.paper.command.brigadier.Commands;
+import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
@@ -44,10 +46,14 @@ public class SuspiciousPlayers extends JavaPlugin {
         Objects.requireNonNull(this.getCommand("suspreload")).setExecutor(new ReloadCommand(this));
         Objects.requireNonNull(this.getCommand("susponline")).setExecutor(new OnlineCommand(this));
 
-        Objects.requireNonNull(this.getCommand("tpnext")).setExecutor(new TPNextCommand());
-        Objects.requireNonNull(this.getCommand("tpprev")).setExecutor(new TPPrevCommand());
-        Objects.requireNonNull(this.getCommand("suspnext")).setExecutor(new SuspNextCommand());
-        Objects.requireNonNull(this.getCommand("suspprev")).setExecutor(new SuspPrevCommand());
+        this.getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> {
+            final Commands registrar = event.registrar();
+
+            registrar.register(TPCommand.create("tpnext", TPHandler::next, false), "Teleports to the next player on the player list.");
+            registrar.register(TPCommand.create("tpprev", TPHandler::prev, false), "Teleports to the previous player on the player list.");
+            registrar.register(TPCommand.create("suspnext", TPHandler::nextSusp, true), "Teleports to the next player on the susplist.");
+            registrar.register(TPCommand.create("suspprev", TPHandler::prevSusp, true), "Teleports to the previous player on the susplist.");
+        });
 
         getServer().getPluginManager().registerEvents(new JoinListener(this), this);
         getLogger().info("Suspicious Players Loaded.");

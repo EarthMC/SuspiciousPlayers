@@ -3,7 +3,7 @@ version: ${project.version}
 description: ${project.description}
 api-version: '1.16'
 author: creatorfromhell, KarlofDuty
-website: http://karlofduty.com
+website: https://karlofduty.com
 load: STARTUP
 main: com.karlofduty.SuspiciousPlayers.SuspiciousPlayers
 folia-supported: true
@@ -64,19 +64,3 @@ commands:
     description: Checks active entries of all online players.
     usage: /susponline
     permission: susp.online
-  tpnext:
-    description: Teleports to the next player on the player list.
-    usage: /tpnext
-    permission: susp.tp
-  tpprev:
-    description: Teleports to the previous player on the player list.
-    usage: /tpprev
-    permission: susp.tp
-  suspnext:
-    description: Teleports to the next player on the susplist.
-    usage: /suspnext
-    permission: susp.tp
-  suspprev:
-    description: Teleports to the previous player on the susplist.
-    usage: /suspprev
-    permission: susp.tp
