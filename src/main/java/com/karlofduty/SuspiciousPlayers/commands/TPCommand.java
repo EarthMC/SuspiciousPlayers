@@ -17,7 +17,7 @@ public class TPCommand {
     private TPCommand() {}
 
     public static LiteralCommandNode<CommandSourceStack> create(final String command, final BiFunction<Player, Boolean, Player> nextFunction, final boolean suspOnly) {
-        return Commands.literal("tpnext")
+        return Commands.literal(command)
             .requires(source -> Brig.isExecutorPlayer(source) && source.getSender().hasPermission("susp.tp"))
             .executes(ctx -> tpNext(ctx, nextFunction, suspOnly, false))
             .then(Commands.literal("--active")
