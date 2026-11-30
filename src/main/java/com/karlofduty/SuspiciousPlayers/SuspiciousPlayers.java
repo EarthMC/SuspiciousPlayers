@@ -1,6 +1,7 @@
 package com.karlofduty.SuspiciousPlayers;
 
 import com.karlofduty.SuspiciousPlayers.commands.*;
+import com.karlofduty.SuspiciousPlayers.integration.AFKIntegration;
 import com.karlofduty.SuspiciousPlayers.listeners.JoinListener;
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
@@ -27,6 +28,9 @@ public class SuspiciousPlayers extends JavaPlugin {
     private FileConfiguration config;
     private HikariDataSource datasource;
     public final Server server = getServer();
+    private final TPHandler tpHandler = new TPHandler(this);
+
+    private AFKIntegration afkIntegration = null;
 
     @Override
     public void onEnable() {
@@ -36,6 +40,10 @@ public class SuspiciousPlayers extends JavaPlugin {
 
         initializeDatasource();
         createTables();
+
+        if (server.getPluginManager().getPlugin("Lynchpin") != null) {
+            this.afkIntegration = new AFKIntegration();
+        }
 
         Objects.requireNonNull(this.getCommand("suspadd")).setExecutor(new AddCommand(this));
         Objects.requireNonNull(this.getCommand("susplist")).setExecutor(new ListCommand(this));
@@ -49,14 +57,13 @@ public class SuspiciousPlayers extends JavaPlugin {
         this.getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> {
             final Commands registrar = event.registrar();
 
-            registrar.register(TPCommand.create("tpnext", TPHandler::next, false), "Teleports to the next player on the player list.");
-            registrar.register(TPCommand.create("tpprev", TPHandler::prev, false), "Teleports to the previous player on the player list.");
-            registrar.register(TPCommand.create("suspnext", TPHandler::nextSusp, true), "Teleports to the next player on the susplist.");
-            registrar.register(TPCommand.create("suspprev", TPHandler::prevSusp, true), "Teleports to the previous player on the susplist.");
+            registrar.register(TPCommand.create("tpnext", tpHandler::next, false), "Teleports to the next player on the player list.");
+            registrar.register(TPCommand.create("tpprev", tpHandler::prev, false), "Teleports to the previous player on the player list.");
+            registrar.register(TPCommand.create("suspnext", tpHandler::nextSusp, true), "Teleports to the next player on the susplist.");
+            registrar.register(TPCommand.create("suspprev", tpHandler::prevSusp, true), "Teleports to the previous player on the susplist.");
         });
 
         getServer().getPluginManager().registerEvents(new JoinListener(this), this);
-        getLogger().info("Suspicious Players Loaded.");
     }
 
     @Override
@@ -148,5 +155,13 @@ public class SuspiciousPlayers extends JavaPlugin {
 
     public static SuspiciousPlayers plugin() {
         return instance;
+    }
+
+    public TPHandler tpHandler() {
+        return this.tpHandler;
+    }
+
+    public boolean isAFK(final Player player) {
+        return this.afkIntegration != null && this.afkIntegration.isAFK(player);
     }
 }
