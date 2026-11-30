@@ -5,7 +5,10 @@ import com.karlofduty.SuspiciousPlayers.models.PlayerEntry;
 
 import java.sql.Connection;
 import java.sql.SQLException;
-import java.util.*;
+import java.util.LinkedList;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
@@ -15,7 +18,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
 public class TPHandler {
-    private static final HashMap<Player, Integer> indicies = new HashMap<>();
+    private static final Map<UUID, Integer> indicies = new ConcurrentHashMap<>();
 
     /**
      * Gets the current player list index of the player which the command caller has last teleported
@@ -25,10 +28,11 @@ public class TPHandler {
      * @return Index of the player that they last teleported to
      */
     private static int getIndexOrInitialize(Player player) {
-        if (!indicies.containsKey(player)) {
-            indicies.put(player, 0);
-        }
-        return indicies.get(player);
+        return indicies.computeIfAbsent(player.getUniqueId(), k -> 0);
+    }
+
+    public static void resetIndex(final UUID playerUUID) {
+        indicies.remove(playerUUID);
     }
 
     /**
@@ -48,7 +52,7 @@ public class TPHandler {
             currentPos = 0;
         }
 
-        indicies.put(player, currentPos);
+        indicies.put(player.getUniqueId(), currentPos);
 
         Player tpTarget = (Player) Bukkit.getOnlinePlayers().toArray()[currentPos];
 
@@ -73,7 +77,7 @@ public class TPHandler {
             currentPos = Bukkit.getOnlinePlayers().size() - 1;
         }
 
-        indicies.put(player, currentPos);
+        indicies.put(player.getUniqueId(), currentPos);
 
         Player tpTarget = (Player) Bukkit.getOnlinePlayers().toArray()[currentPos];
 
@@ -109,7 +113,7 @@ public class TPHandler {
                 currentPos = 0;
             }
 
-            indicies.put(player, currentPos);
+            indicies.put(player.getUniqueId(), currentPos);
 
             Player tpTarget = Bukkit.getPlayer(UUID.fromString((String) entries.keySet().toArray()[currentPos]));
 
@@ -153,7 +157,7 @@ public class TPHandler {
                 currentPos = entries.size() - 1;
             }
 
-            indicies.put(player, currentPos);
+            indicies.put(player.getUniqueId(), currentPos);
 
             Player tpTarget = Bukkit.getPlayer(UUID.fromString((String) entries.keySet().toArray()[currentPos]));
 

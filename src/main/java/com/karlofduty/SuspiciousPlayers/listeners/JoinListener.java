@@ -1,6 +1,8 @@
 package com.karlofduty.SuspiciousPlayers.listeners;
 
+import com.destroystokyo.paper.event.player.PlayerConnectionCloseEvent;
 import com.karlofduty.SuspiciousPlayers.SuspiciousPlayers;
+import com.karlofduty.SuspiciousPlayers.TPHandler;
 import com.karlofduty.SuspiciousPlayers.history.UsernameHistory;
 import com.karlofduty.SuspiciousPlayers.models.ActiveEntry;
 import com.karlofduty.SuspiciousPlayers.models.PlayerEntry;
@@ -87,5 +89,10 @@ public class JoinListener implements Listener {
                 plugin.logger().warn("SQLException while loading player susplist on join:", e);
             }
         });
+    }
+
+    @EventHandler
+    public void onConnectionClose(final PlayerConnectionCloseEvent event) {
+        TPHandler.resetIndex(event.getPlayerUniqueId());
     }
 }
