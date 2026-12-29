@@ -5,7 +5,9 @@ import com.karlofduty.SuspiciousPlayers.models.PlayerEntry;
 
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.LinkedList;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -16,6 +18,7 @@ import net.kyori.adventure.text.event.HoverEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
+import org.jetbrains.annotations.Nullable;
 
 public class TPHandler {
     private final Map<UUID, Integer> indicies = new ConcurrentHashMap<>();
@@ -45,25 +48,10 @@ public class TPHandler {
      *
      * @param player Player who is to be teleported
      * @param activeOnly If ignoring AFK players
-     * @return Player who will be teleported to
+     * @return Player to teleport to
      */
-    public Player next(Player player, boolean activeOnly) {
-        // If the player is the only one online, return null
-        if (Bukkit.getOnlinePlayers().size() <= 1) {
-            return null;
-        }
-
-        int currentPos = getIndexOrInitialize(player) + 1;
-        if (currentPos >= Bukkit.getOnlinePlayers().size()) {
-            currentPos = 0;
-        }
-
-        indicies.put(player.getUniqueId(), currentPos);
-
-        Player tpTarget = (Player) Bukkit.getOnlinePlayers().toArray()[currentPos];
-
-        // If the target is themselves, skip it
-        return tpTarget == player || (activeOnly && plugin.isAFK(tpTarget)) ? next(player, activeOnly) : tpTarget;
+    public @Nullable Player next(Player player, boolean activeOnly) {
+        return cycle(player, activeOnly, true);
     }
 
     /**
@@ -71,25 +59,36 @@ public class TPHandler {
      *
      * @param player Player who is to be teleported
      * @param activeOnly If ignoring AFK players
-     * @return Player who will be teleported to
+     * @return Player to teleport to
      */
-    public Player prev(Player player, boolean activeOnly) {
-        // If the player is the only one online, return null
-        if (Bukkit.getOnlinePlayers().size() <= 1) {
+    public @Nullable Player prev(Player player, boolean activeOnly) {
+        return cycle(player, activeOnly, false);
+    }
+
+    private @Nullable Player cycle(Player player, boolean activeOnly, boolean forward) {
+        List<Player> all = new ArrayList<>(Bukkit.getOnlinePlayers());
+        int size = all.size();
+        if (size <= 1) {
             return null;
         }
 
-        int currentPos = getIndexOrInitialize(player) - 1;
-        if (currentPos < 0) {
-            currentPos = Bukkit.getOnlinePlayers().size() - 1;
+        Integer currentPos = indicies.get(player.getUniqueId());
+        if (currentPos == null || currentPos >= size) {
+            currentPos = forward ? -1 : size;
         }
 
-        indicies.put(player.getUniqueId(), currentPos);
+        int step = forward ? 1 : -1;
+        for (int i = 1; i <= size; i++) {
+            int pos = Math.floorMod(currentPos + i * step, size);
+            Player target = all.get(pos);
 
-        Player tpTarget = (Player) Bukkit.getOnlinePlayers().toArray()[currentPos];
+            if (target.equals(player)) continue;
+            if (activeOnly && plugin.isAFK(target)) continue;
 
-        // If the target is themselves, skip it
-        return tpTarget == player || (activeOnly && plugin.isAFK(tpTarget)) ? prev(player, activeOnly) : tpTarget;
+            indicies.put(player.getUniqueId(), pos);
+            return target;
+        }
+        return null;
     }
 
     /**
