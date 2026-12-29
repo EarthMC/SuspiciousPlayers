@@ -63,7 +63,7 @@ public class TPHandler {
         Player tpTarget = (Player) Bukkit.getOnlinePlayers().toArray()[currentPos];
 
         // If the target is themselves, skip it
-        return tpTarget == player || (activeOnly && plugin.isAFK(player)) ? next(player, activeOnly) : tpTarget;
+        return tpTarget == player || (activeOnly && plugin.isAFK(tpTarget)) ? next(player, activeOnly) : tpTarget;
     }
 
     /**
@@ -89,7 +89,7 @@ public class TPHandler {
         Player tpTarget = (Player) Bukkit.getOnlinePlayers().toArray()[currentPos];
 
         // If the target is themselves, skip it
-        return tpTarget == player || (activeOnly && plugin.isAFK(player)) ? prev(player, activeOnly) : tpTarget;
+        return tpTarget == player || (activeOnly && plugin.isAFK(tpTarget)) ? prev(player, activeOnly) : tpTarget;
     }
 
     /**
